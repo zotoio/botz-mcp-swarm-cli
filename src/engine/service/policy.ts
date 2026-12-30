@@ -45,6 +45,8 @@ export interface OrgPolicy {
   sessionTtlHours?: number;
   /** How long a saved execution and its OTEL exports are kept. */
   executionTtlHours?: number;
+  /** Instance switch for Imagen project images. Missing means on. Off falls back to the botz-mcp cover chain. */
+  projectImagenEnabled?: boolean;
   /** Locked ON — cannot be disabled via UI or API. */
   redactionMode: "on";
 }
@@ -61,6 +63,7 @@ export const DEFAULT_POLICY: OrgPolicy = {
   egressAllowlist: [],
   sessionTtlHours: 8,
   executionTtlHours: 168,
+  projectImagenEnabled: true,
   redactionMode: "on",
 };
 
@@ -117,6 +120,7 @@ export function normalizePolicy(raw: Partial<OrgPolicy>): OrgPolicy {
     executionTtlHours: clampExecutionTtlHours(
       typeof raw.executionTtlHours === "number" ? raw.executionTtlHours : DEFAULT_POLICY.executionTtlHours!,
     ),
+    projectImagenEnabled: raw.projectImagenEnabled !== false,
     redactionMode: redaction,
   };
 }

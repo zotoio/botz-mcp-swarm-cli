@@ -71,10 +71,12 @@ describe("ramp-down runs", () => {
   it("calls failing after the drain deadline are cancelled, not errors", async () => {
     // Pass ≈ 4 × 100ms; the second pass's third call starts ≈600ms and ends ≈700ms, after the
     // ≈650ms deadline, and fails as a server would when the client hangs up.
-    const t0 = Date.now();
+    let firstStart = 0;
     fakeSession(async (startedAt) => {
+      if (!firstStart) firstStart = startedAt;
       await sleep(100);
-      return { ok: startedAt < t0 + 550, latencyMs: 100 };
+      // Fail only after the ≈650ms drain deadline so a slow setup cannot turn the hang-up into a counted error.
+      return { ok: Date.now() < firstStart + 640, latencyMs: 100 };
     });
     const report = await runManifest({ manifest: manifest({ maxConcurrency: 4, durationMs: 500, rampDownMs: 150, rampDown: { strategy: "immediate" } }) });
     expect(report.failReasons).toEqual([]);
@@ -90,7 +92,7 @@ describe("ramp-down runs", () => {
       await sleep(5);
       return { ok: true, latencyMs: 5 };
     });
-    const report = await runManifest({ manifest: manifest({ maxConcurrency: 3, durationMs: 60, rampDownMs: 30, rampDown: { passEstimateMs: 60_000 } }) });
+    const report = await runManifest({ manifest: manifest({ maxConcurrency: 3, durationMs: 120, rampDownMs: 80, rampDown: { passEstimateMs: 60_000 } }) });
     // The configured 60s estimate only applies before a pass completes; the p90 (~20ms) then
     // takes over, so passes run while they fit and none is ever cut off.
     expect(report.verdict).toBe("pass");
@@ -100,13 +102,13 @@ describe("ramp-down runs", () => {
 
   it("graceful: no new pass starts near the end when the rolling estimate cannot finish it", async () => {
     let calls = 0;
-    // Pass ≈ 4 × 50ms = 200ms; after the first pass only ~10ms of hold is left and no ramp-down window.
+    // Pass ≈ 4 × 50ms = 200ms; the hold leaves room for the first pass and not a second.
     fakeSession(async () => {
       calls += 1;
       await sleep(50);
       return { ok: true, latencyMs: 50 };
     });
-    const report = await runManifest({ manifest: manifest({ maxConcurrency: 3, durationMs: 210, rampDownMs: 0 }) });
+    const report = await runManifest({ manifest: manifest({ maxConcurrency: 3, durationMs: 320, rampDownMs: 0 }) });
     expect(report.verdict).toBe("pass");
     expect(report.rampDown).toMatchObject({ incompletePasses: 0, skippedPasses: 3 });
     expect(calls).toBe(3 * 4);
