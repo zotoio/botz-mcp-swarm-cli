@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align runtime dependency ranges with the swarm engine (`@cursor/sdk` `^1.7.0`, OpenTelemetry `^0.303.0` / `^3.2.0` / `^2.12.0`, `@modelcontextprotocol/sdk` `^1.32.3`) so `check:engine-sync` can accept the next engine export.
+
 ## 0.18.0
 
 - `project suite update-from-server`: live re-sync of a suite from its server (coverage, outputSchema contracts, missing steps, `--regenerate-all`, `--dry-run`).
