@@ -56,6 +56,11 @@ describe("env GitHub team access levels", () => {
     expect(again.roleBindings).toHaveLength(1);
   });
 
+  it("defaults project Imagen on and keeps an explicit off", () => {
+    expect(normalizePolicy({ githubOrg: "zotoio" }).projectImagenEnabled).toBe(true);
+    expect(normalizePolicy({ githubOrg: "zotoio", projectImagenEnabled: false }).projectImagenEnabled).toBe(false);
+  });
+
   it("parses levels", () => {
     expect(envTeamLevels({ GITHUB_VIEWER_TEAM_SLUGS: "a, org/b" })).toEqual({
       admin: [],

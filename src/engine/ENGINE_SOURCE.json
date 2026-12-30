@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "platformRepo": "https://github.com/zotoio/botz-mcp-swarm.git",
-  "platformCommit": "299863bc035a89e3186995216d11fbf338b3bd7a",
-  "treeSha256": "0d46aef18981988efc0ba9ddc7b87ea480295f6a125dfa11bba03c4766cdb14c",
-  "exportedAt": "2026-11-12T13:55:44.149Z",
+  "platformRepo": "https://github.com/zotoio/botz-mcp-swarm",
+  "platformCommit": "fa360fb42709f0796af3dcfeb0fbb3ee1244677d",
+  "treeSha256": "5c90ab7893d0b311e65f63c3b3313adeaa0502fd51ac78c6a253bd5284c46a2d",
+  "exportedAt": "2026-12-30T10:49:04.500Z",
   "enginePackage": "@zotoio/botz-mcp-swarm-engine",
   "dependencyRanges": {
-    "@cursor/sdk": "^1.0.40",
-    "@modelcontextprotocol/sdk": "^1.32.1",
-    "@opentelemetry/api": "^1.9.1",
-    "@opentelemetry/exporter-metrics-otlp-http": "^0.300.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.300.0",
-    "@opentelemetry/resources": "^3.0.0",
-    "@opentelemetry/sdk-metrics": "^3.0.0",
-    "@opentelemetry/sdk-trace-base": "^2.11.0",
-    "@opentelemetry/sdk-trace-node": "^2.11.0",
+    "@cursor/sdk": "^1.7.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-metrics": "^3.2.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0",
+    "@opentelemetry/sdk-trace-node": "^2.12.0",
     "zod": "^4.6.6"
   }
 }
