@@ -1,8 +1,9 @@
 # Release notes
 
-## Unreleased
+## 0.22.0
 
 - Align runtime dependency ranges with the swarm engine (`@cursor/sdk` `^1.7.0`, OpenTelemetry `^0.303.0` / `^3.2.0` / `^2.12.0`, `@modelcontextprotocol/sdk` `^1.32.3`) and refresh the vendored engine from swarm `fa360fb` so `check:engine-sync` matches the current platform tree.
+- GitHub Actions pins: checkout 7.0.1, pnpm/action-setup 6.1.1, setup-node 7.1.0, and current upload/download-artifact actions.
 
 ## 0.18.0
 
