@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { decodeSealedJson, generateKey, Keyring, KeyringError, readSealedJson, writeSealedJson } from "./keyring.js";
+import { decodeSealedJson, generateKey, Keyring, KeyringError, readSealedJson, writeFileAtomic, writeSealedJson } from "./keyring.js";
 
 describe("swarm keyring (AES-256-GCM, versioned kids)", () => {
   it("seals, opens with the matching purpose only, and rotates", () => {
@@ -36,5 +36,13 @@ describe("swarm keyring (AES-256-GCM, versioned kids)", () => {
     const a = Keyring.parse(`k1:${generateKey()}`, generateKey());
     expect(a.hashSecret("v", "p")).toMatch(/^h256_[0-9a-f]{64}$/);
     expect(Keyring.parse(`k1:${generateKey()}`).hashSecret("v", "p")).toMatch(/^s256_/);
+  });
+
+  it("writes binary payloads atomically", async () => {
+    const d = mkdtempSync(join(tmpdir(), "kr-bin-"));
+    const path = join(d, "image.webp");
+    const bytes = Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0x00, 0xff]);
+    await writeFileAtomic(path, bytes);
+    expect(Uint8Array.from(readFileSync(path))).toEqual(bytes);
   });
 });

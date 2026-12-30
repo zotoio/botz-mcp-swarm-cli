@@ -67,7 +67,11 @@ export type AuditEventKind =
   | "suite_eval_save"
   | "suite_version_toggle"
   | "suite_eval_autofix"
-  | "otlp_ingest_denied";
+  | "otlp_ingest_denied"
+  | "project_image_generate"
+  | "project_image_fail"
+  | "project_image_settings"
+  | "admin_project_images";
 
 export interface AuditEvent {
   ts: string;

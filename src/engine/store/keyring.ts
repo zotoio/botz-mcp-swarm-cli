@@ -144,10 +144,10 @@ export async function readSealedJson<T>(path: string, purpose: string, keyring: 
 }
 
 /** Atomic write: tmp file (0600) in the same directory, then rename over the target. */
-export async function writeFileAtomic(path: string, data: string): Promise<void> {
+export async function writeFileAtomic(path: string, data: string | Uint8Array): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const tmp = join(dirname(path), `.${basename(path)}.tmp-${process.pid}-${randomBytes(4).toString("hex")}`);
-  await writeFile(tmp, data, { encoding: "utf8", mode: 0o600 });
+  await writeFile(tmp, data, typeof data === "string" ? { encoding: "utf8", mode: 0o600 } : { mode: 0o600 });
   await rename(tmp, path);
 }
 
