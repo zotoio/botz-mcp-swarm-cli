@@ -31,6 +31,7 @@ import {
   type WorkerFrame,
   type WorkerTransport,
 } from "./worker-transport.js";
+import { resolveSwarmApiToken, swarmApiTokenOptionHint } from "./swarm-api-auth.js";
 
 export const WORKER_TOKEN_ENV = "SWARM_WORKER_TOKEN";
 export const WORKER_MAX_VUS_ENV = "SWARM_WORKER_MAX_VUS";
@@ -56,12 +57,12 @@ const MAX_REPORT_BYTES = 7 * 1024 * 1024;
 const DEADLINE_MARGIN_MS = 5_000;
 const MAX_QUEUED_PROGRESS = 500;
 
-/** `--token` wins over `SWARM_WORKER_TOKEN` and `SWARM_TOKEN`. Empty values count as missing. */
+/** Resolves the bearer token for Swarm server API calls (same precedence as remote runs). */
 export function resolveWorkerToken(flag: string | undefined, env: NodeJS.ProcessEnv = process.env): string {
-  const token = flag?.trim() || env[WORKER_TOKEN_ENV]?.trim() || env.SWARM_TOKEN?.trim();
-  if (!token) throw new Error(`worker token missing: pass --token or set ${WORKER_TOKEN_ENV}`);
-  return token;
+  return resolveSwarmApiToken(flag, env);
 }
+
+export const WORKER_TOKEN_OPTION_HINT = swarmApiTokenOptionHint();
 
 export function resolveWorkerMaxVus(flag: string | number | undefined, env: NodeJS.ProcessEnv = process.env): number {
   const raw = flag !== undefined ? String(flag).trim() : env[WORKER_MAX_VUS_ENV]?.trim();

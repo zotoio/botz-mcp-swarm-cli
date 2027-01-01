@@ -15,11 +15,13 @@ describe("resolveSwarmServerUrl & resolveRemoteSwarmToken", () => {
     );
   });
 
-  it("resolves token from flag or SWARM_TOKEN / SWARM_WORKER_TOKEN / BOTZ_API_KEY", () => {
+  it("resolves token via shared swarm API auth precedence", () => {
     expect(resolveRemoteSwarmToken("fake-flag-token", {})).toBe("fake-flag-token");
+    expect(resolveRemoteSwarmToken(undefined, { BOTZ_AUTH_TOKEN: "fake-botz-auth" })).toBe("fake-botz-auth");
     expect(resolveRemoteSwarmToken(undefined, { SWARM_TOKEN: "fake-env-swarm-token" })).toBe("fake-env-swarm-token");
     expect(resolveRemoteSwarmToken(undefined, { SWARM_WORKER_TOKEN: "fake-env-worker-token" })).toBe("fake-env-worker-token");
-    expect(() => resolveRemoteSwarmToken(undefined, {})).toThrow(/Swarm token missing/);
+    expect(resolveRemoteSwarmToken(undefined, { BOTZ_API_KEY: "fake-api-key" })).toBe("fake-api-key");
+    expect(() => resolveRemoteSwarmToken(undefined, {})).toThrow(/Swarm API token missing/);
   });
 });
 

@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { callSwarmMcpTool, resolveRemoteSwarmToken } from "./remote-run.js";
 import { resolveSwarmServerUrl } from "./worker-transport.js";
+import { swarmApiTokenOptionHint } from "./swarm-api-auth.js";
 
 export interface RemoteLoginOptions {
   server?: string;
@@ -40,7 +41,7 @@ export function registerLoginCommands(program: Command): void {
     .description("Show the OAuth login state of each server in a central Swarm project (expired logins need a Reconnect)")
     .argument("<project>", "Project id")
     .option("--server <url>", "Central Swarm server URL (default https://swarm.botz.ai or SWARM_SERVER_URL)")
-    .option("--token <token>", "Swarm token (default SWARM_TOKEN / BOTZ_API_KEY)")
+    .option("--token <token>", `Swarm API token (default ${swarmApiTokenOptionHint()})`)
     .option("--json", "Print JSON")
     .action(async (project: string, opts: { server?: string; token?: string; json?: boolean }) => {
       const status = await remoteLoginStatus(project, opts);
@@ -53,7 +54,7 @@ export function registerLoginCommands(program: Command): void {
     .argument("<project>", "Project id")
     .argument("<serverId>", "Project server id (see `swarm login-status`)")
     .option("--server <url>", "Central Swarm server URL (default https://swarm.botz.ai or SWARM_SERVER_URL)")
-    .option("--token <token>", "Swarm token (default SWARM_TOKEN / BOTZ_API_KEY)")
+    .option("--token <token>", `Swarm API token (default ${swarmApiTokenOptionHint()})`)
     .option("--json", "Print JSON")
     .action(async (project: string, serverId: string, opts: { server?: string; token?: string; json?: boolean }) => {
       const res = await remoteReconnect(project, serverId, opts);
