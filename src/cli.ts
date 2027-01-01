@@ -310,9 +310,9 @@ program
       allowStdio?: boolean;
       baseDir?: string;
     }) => {
-      const token = resolveWorkerToken(opts.token);
-      const transport = parseTransportChoice(opts.transport);
       const server = resolveSwarmServerUrl(opts.server);
+      const token = resolveWorkerToken(opts.token, server);
+      const transport = parseTransportChoice(opts.transport);
       const maxVus = resolveWorkerMaxVus(opts.maxVus);
       const controller = new AbortController();
       const stop = () => controller.abort();

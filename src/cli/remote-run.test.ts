@@ -16,12 +16,18 @@ describe("resolveSwarmServerUrl & resolveRemoteSwarmToken", () => {
   });
 
   it("resolves token via shared swarm API auth precedence", () => {
-    expect(resolveRemoteSwarmToken("fake-flag-token", {})).toBe("fake-flag-token");
-    expect(resolveRemoteSwarmToken(undefined, { BOTZ_AUTH_TOKEN: "fake-botz-auth" })).toBe("fake-botz-auth");
-    expect(resolveRemoteSwarmToken(undefined, { SWARM_TOKEN: "fake-env-swarm-token" })).toBe("fake-env-swarm-token");
-    expect(resolveRemoteSwarmToken(undefined, { SWARM_WORKER_TOKEN: "fake-env-worker-token" })).toBe("fake-env-worker-token");
-    expect(resolveRemoteSwarmToken(undefined, { BOTZ_API_KEY: "fake-api-key" })).toBe("fake-api-key");
-    expect(() => resolveRemoteSwarmToken(undefined, {})).toThrow(/Swarm API token missing/);
+    const central = "https://swarm.botz.ai";
+    const custom = "https://swarm.staging.example.com";
+    expect(resolveRemoteSwarmToken("fake-flag-token", {}, custom)).toBe("fake-flag-token");
+    expect(resolveRemoteSwarmToken(undefined, { SWARM_TOKEN: "deploy", BOTZ_AUTH_TOKEN: "oauth" }, custom)).toBe("deploy");
+    expect(resolveRemoteSwarmToken(undefined, { BOTZ_AUTH_TOKEN: "fake-botz-auth" }, central)).toBe("fake-botz-auth");
+    expect(resolveRemoteSwarmToken(undefined, { BOTZ_AUTH_TOKEN: "oauth", SWARM_WORKER_TOKEN: "w" }, custom)).toBe("w");
+    expect(resolveRemoteSwarmToken(undefined, { SWARM_TOKEN: "fake-env-swarm-token" }, central)).toBe("fake-env-swarm-token");
+    expect(resolveRemoteSwarmToken(undefined, { SWARM_WORKER_TOKEN: "fake-env-worker-token" }, central)).toBe(
+      "fake-env-worker-token",
+    );
+    expect(resolveRemoteSwarmToken(undefined, { BOTZ_API_KEY: "fake-api-key" }, central)).toBe("fake-api-key");
+    expect(() => resolveRemoteSwarmToken(undefined, {}, central)).toThrow(/Swarm API token missing/);
   });
 });
 

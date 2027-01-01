@@ -58,8 +58,12 @@ const DEADLINE_MARGIN_MS = 5_000;
 const MAX_QUEUED_PROGRESS = 500;
 
 /** Resolves the bearer token for Swarm server API calls (same precedence as remote runs). */
-export function resolveWorkerToken(flag: string | undefined, env: NodeJS.ProcessEnv = process.env): string {
-  return resolveSwarmApiToken(flag, env);
+export function resolveWorkerToken(
+  flag: string | undefined,
+  serverUrl: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  return resolveSwarmApiToken(flag, { serverUrl }, env);
 }
 
 export const WORKER_TOKEN_OPTION_HINT = swarmApiTokenOptionHint();

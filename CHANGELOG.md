@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- Unified botz authentication for central Swarm API calls: `BOTZ_AUTH_TOKEN` (from `botz login` / `botz swarm`) and `botz auth token` take precedence over `SWARM_TOKEN`, `SWARM_WORKER_TOKEN`, and `BOTZ_API_KEY`. Documented in README and `docs/plugin-contract.md`; `--help` lists the precedence. Tokens are never logged.
+- Unified botz authentication for central Swarm API calls: `BOTZ_AUTH_TOKEN` (from `botz login` / `botz swarm`) and `botz auth token` on trusted HTTPS botz Swarm origins; `SWARM_TOKEN` wins for custom `--server` / `SWARM_SERVER_URL` targets. Documented in README and `docs/plugin-contract.md`; `--help` lists the precedence. Tokens are never logged.
+
+## 0.23.1
+
+- Security: scope automatic `BOTZ_AUTH_TOKEN` / `botz auth token` to trusted HTTPS botz Swarm origins only (`swarm.botz.ai`, `*.botz.ai`, `BOTZ_SWARM_URL`). `SWARM_TOKEN` takes precedence for custom servers; botz credentials are never sent over plain HTTP.
 
 ## 0.22.0
 

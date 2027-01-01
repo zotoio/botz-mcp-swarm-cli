@@ -4,14 +4,13 @@ import type { RunReport, ToolSeries } from "../engine/types/run.js";
 import { SWARM_TESTER_USER_AGENT } from "../engine/adapters/http-fetch.js";
 import { resolveSwarmServerUrl } from "./worker-transport.js";
 import {
-  BOTZ_AUTH_TOKEN_ENV,
   resolveSwarmApiToken,
-  SWARM_API_TOKEN_ENV_FALLBACKS,
+  SWARM_API_TOKEN_ENV_FALLBACKS_WITH_SWARM_TOKEN,
   type ResolveSwarmApiTokenOptions,
 } from "./swarm-api-auth.js";
 
-/** @deprecated Use {@link SWARM_API_TOKEN_ENV_FALLBACKS} and {@link BOTZ_AUTH_TOKEN_ENV}. */
-export const SWARM_TOKEN_ENV_KEYS = SWARM_API_TOKEN_ENV_FALLBACKS;
+/** @deprecated Use token resolver env keys from {@link ./swarm-api-auth.js}. */
+export const SWARM_TOKEN_ENV_KEYS = SWARM_API_TOKEN_ENV_FALLBACKS_WITH_SWARM_TOKEN;
 
 export interface RemoteRunOptions {
   /** Central Swarm server base URL (`https://swarm.botz.ai` by default). */
@@ -61,9 +60,11 @@ export interface RemoteRunPollStatus {
 export function resolveRemoteSwarmToken(
   flag?: string,
   env: NodeJS.ProcessEnv = process.env,
-  options?: ResolveSwarmApiTokenOptions,
+  serverUrl?: string,
+  options?: Omit<ResolveSwarmApiTokenOptions, "serverUrl">,
 ): string {
-  return resolveSwarmApiToken(flag, env, options);
+  const origin = serverUrl ?? resolveSwarmServerUrl(undefined, env);
+  return resolveSwarmApiToken(flag, { ...options, serverUrl: origin }, env);
 }
 
 export async function callSwarmMcpTool(
@@ -245,7 +246,7 @@ export async function runRemoteSuite(options: RemoteRunOptions): Promise<{
 }> {
   const env = options.env ?? process.env;
   const origin = resolveSwarmServerUrl(options.server, env);
-  const token = resolveRemoteSwarmToken(options.token, env);
+  const token = resolveRemoteSwarmToken(options.token, env, origin);
   const fetchFn = options.fetchFn ?? fetch;
   const pollIntervalMs = options.pollIntervalMs ?? 1_000;
 

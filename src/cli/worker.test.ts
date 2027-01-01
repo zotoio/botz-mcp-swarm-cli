@@ -119,14 +119,21 @@ const passReport = (secret: string) => ({ verdict: "pass", failReasons: [], note
 
 describe("worker token and options", () => {
   it("uses the same Swarm API token precedence as remote runs", () => {
-    expect(resolveWorkerToken("fake-flag-token-value", { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe("fake-flag-token-value");
-    expect(resolveWorkerToken(undefined, { BOTZ_AUTH_TOKEN: "fake-botz-auth" })).toBe("fake-botz-auth");
-    expect(resolveWorkerToken(undefined, { SWARM_TOKEN: "fake-swarm-token", SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe(
+    const central = "https://swarm.botz.ai";
+    const custom = "https://swarm.staging.example.com";
+    expect(resolveWorkerToken("fake-flag-token-value", central, { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe(
+      "fake-flag-token-value",
+    );
+    expect(resolveWorkerToken(undefined, central, { BOTZ_AUTH_TOKEN: "fake-botz-auth" })).toBe("fake-botz-auth");
+    expect(resolveWorkerToken(undefined, custom, { BOTZ_AUTH_TOKEN: "fake-botz-auth", SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe(
+      "fake-env-token-value",
+    );
+    expect(resolveWorkerToken(undefined, central, { SWARM_TOKEN: "fake-swarm-token", SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe(
       "fake-swarm-token",
     );
-    expect(resolveWorkerToken(undefined, { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe("fake-env-token-value");
-    expect(resolveWorkerToken("  ", { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe("fake-env-token-value");
-    expect(() => resolveWorkerToken(undefined, {})).toThrow(/Swarm API token missing/);
+    expect(resolveWorkerToken(undefined, central, { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe("fake-env-token-value");
+    expect(resolveWorkerToken("  ", central, { SWARM_WORKER_TOKEN: "fake-env-token-value" })).toBe("fake-env-token-value");
+    expect(() => resolveWorkerToken(undefined, central, {})).toThrow(/Swarm API token missing/);
   });
 
   it("parses the transport choice", () => {

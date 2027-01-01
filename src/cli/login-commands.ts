@@ -13,13 +13,15 @@ export interface RemoteLoginOptions {
 /** OAuth login state of each server in a central Swarm project (never includes tokens). */
 export async function remoteLoginStatus(projectId: string, opts: RemoteLoginOptions = {}): Promise<Record<string, unknown>> {
   const env = opts.env ?? process.env;
-  return callSwarmMcpTool(resolveSwarmServerUrl(opts.server, env), resolveRemoteSwarmToken(opts.token, env), "swarm_server_login_status", { project_id: projectId }, opts.fetchFn);
+  const origin = resolveSwarmServerUrl(opts.server, env);
+  return callSwarmMcpTool(origin, resolveRemoteSwarmToken(opts.token, env, origin), "swarm_server_login_status", { project_id: projectId }, opts.fetchFn);
 }
 
 /** Start a Reconnect for one project server; returns an authorize URL to open (or `reconnected: true`). */
 export async function remoteReconnect(projectId: string, serverId: string, opts: RemoteLoginOptions = {}): Promise<Record<string, unknown>> {
   const env = opts.env ?? process.env;
-  return callSwarmMcpTool(resolveSwarmServerUrl(opts.server, env), resolveRemoteSwarmToken(opts.token, env), "swarm_server_reconnect", { project_id: projectId, server_id: serverId }, opts.fetchFn);
+  const origin = resolveSwarmServerUrl(opts.server, env);
+  return callSwarmMcpTool(origin, resolveRemoteSwarmToken(opts.token, env, origin), "swarm_server_reconnect", { project_id: projectId, server_id: serverId }, opts.fetchFn);
 }
 
 export function formatLoginStatus(status: Record<string, unknown>): string {
