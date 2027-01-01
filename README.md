@@ -16,14 +16,14 @@ The primary way to run this tool is **`botz swarm …`** (alias **`botz mcp-swar
 
 ### Authentication (swarm.botz.ai)
 
-After `botz login`, the host passes **`BOTZ_AUTH_TOKEN`**, **`BOTZ_AUTH_ORIGIN`**, **`BOTZ_ORG`**, and **`BOTZ_PROJECT`** into extension processes (see [botz-cli authentication](https://github.com/zotoio/botz-cli/blob/main/docs/authentication.md)). Central Swarm API calls (`run --remote`, `login-status`, `reconnect`, `worker`) resolve a bearer token in this order:
+After `botz login`, the host passes **`BOTZ_AUTH_TOKEN`**, **`BOTZ_AUTH_ORIGIN`**, **`BOTZ_ORG`**, and **`BOTZ_PROJECT`** into extension processes (see [botz-cli authentication](https://github.com/zotoio/botz-cli/blob/main/docs/authentication.md)). Swarm API calls (`run --remote`, `login-status`, `reconnect`, `worker`) resolve a bearer token in this order:
 
 1. `--token` (avoid in scripts; visible in process listings)
-2. `BOTZ_AUTH_TOKEN` (set automatically when invoked via `botz swarm` / `botz mcp-swarm`)
-3. `botz auth token` on stdout when `botz` is on `PATH` and you run standalone binaries
-4. `SWARM_TOKEN`, then `SWARM_WORKER_TOKEN`, then `BOTZ_API_KEY`
+2. `SWARM_TOKEN` — use this for custom `--server` / `SWARM_SERVER_URL` deployments
+3. `BOTZ_AUTH_TOKEN` and `botz auth token` — **only** when the server is a trusted central HTTPS botz origin (`https://swarm.botz.ai`, other `*.botz.ai`, or `BOTZ_SWARM_URL` from discovery)
+4. `SWARM_WORKER_TOKEN`, then `BOTZ_API_KEY`
 
-Tokens are never printed in logs or reports. CI may use `export BOTZ_API_KEY=bzt_…` or a repository secret mapped to `BOTZ_AUTH_TOKEN`.
+Automatic botz login credentials are **never** sent over plain HTTP or to arbitrary custom hosts. Tokens are never printed in logs or reports. CI may use `export BOTZ_API_KEY=bzt_…` or deployment-specific `SWARM_TOKEN`.
 
 Source and releases live in [botz-mcp-swarm-cli](https://github.com/zotoio/botz-mcp-swarm-cli). The private swarm service remains in `botz-mcp-swarm`. The engine code needed for local execution is included in `src/engine`; this repository builds without access to the private service repository.
 

@@ -16,7 +16,7 @@ not parse a second `mcp-swarm` argument or install a replacement `botz` executab
 
 ## Authentication
 
-When the user has run `botz login`, the host supplies `BOTZ_AUTH_TOKEN`, `BOTZ_AUTH_ORIGIN`, `BOTZ_ORG`, and `BOTZ_PROJECT` (see botz-cli `docs/authentication.md`). This extension reads **`BOTZ_AUTH_TOKEN` first** for `swarm.botz.ai` API calls (`run --remote`, `login-status`, `reconnect`, `worker`), then attempts `botz auth token` when the standalone `botz-mcp-swarm` / `swarm` binary runs with `botz` on `PATH`, then falls back to `SWARM_TOKEN`, `SWARM_WORKER_TOKEN`, and `BOTZ_API_KEY`. Tokens are never logged.
+When the user has run `botz login`, the host supplies `BOTZ_AUTH_TOKEN`, `BOTZ_AUTH_ORIGIN`, `BOTZ_ORG`, and `BOTZ_PROJECT` (see botz-cli `docs/authentication.md`). For Swarm server API calls (`run --remote`, `login-status`, `reconnect`, `worker`), token precedence is: `--token`, `SWARM_TOKEN`, then (trusted **HTTPS** botz Swarm origins only) `BOTZ_AUTH_TOKEN` / `botz auth token`, then `SWARM_WORKER_TOKEN` and `BOTZ_API_KEY`. Trusted origins are `https://swarm.botz.ai`, other `*.botz.ai` hosts, and optional `BOTZ_SWARM_URL` from discovery. Botz login credentials are never sent to custom `--server` targets or over plain HTTP. Tokens are never logged.
 
 Direct execution via `botz-mcp-swarm [args]` remains useful for troubleshooting.
 `swarm` is a compatibility alias. No service is started by either entry point.
