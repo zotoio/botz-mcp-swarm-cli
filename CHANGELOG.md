@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Unified botz authentication for central Swarm API calls: `BOTZ_AUTH_TOKEN` (from `botz login` / `botz swarm`) and `botz auth token` take precedence over `SWARM_TOKEN`, `SWARM_WORKER_TOKEN`, and `BOTZ_API_KEY`. Documented in README and `docs/plugin-contract.md`; `--help` lists the precedence. Tokens are never logged.
+
 ## 0.22.0
 
 - Align runtime dependency ranges with the swarm engine (`@cursor/sdk` `^1.7.0`, OpenTelemetry `^0.303.0` / `^3.2.0` / `^2.12.0`, `@modelcontextprotocol/sdk` `^1.32.3`) and refresh the vendored engine from swarm `fa360fb` so `check:engine-sync` matches the current platform tree.

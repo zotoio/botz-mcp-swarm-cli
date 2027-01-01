@@ -3,9 +3,9 @@
 - Host command: `botz`; provided by the separate public [botz-cli](https://github.com/zotoio/botz-cli) repo.
 - Extension source: public `zotoio/botz-mcp-swarm-cli`.
 - Extension npm package: `@zotoio/botz-mcp-swarm-cli`.
-- Invocation: `botz mcp-swarm [args]`.
+- Invocation: `botz swarm [args]` or `botz mcp-swarm [args]` (same executable).
 - Core npm package: `@zotoio/botz-cli` (TypeScript/Node, no Python runtime).
-- Preferred installation: `botz plugins install mcp-swarm`; inspect with `botz plugins list`.
+- Preferred installation: `botz plugins install swarm` (catalog name `mcp-swarm`); inspect with `botz plugins list`.
 - Executable also discovered on PATH: `botz-mcp-swarm` (not `botz-mcp-swarm-cli`).
 
 The host resolves a managed installation first, then a PATH executable, sets `BOTZ_PLUGIN=mcp-swarm`, and forwards only
@@ -13,6 +13,10 @@ The host resolves a managed installation first, then a PATH executable, sets `BO
 and exit status. The extension displays `botz mcp-swarm` in its help when launched
 with that environment marker. The host owns plugin discovery; the extension does
 not parse a second `mcp-swarm` argument or install a replacement `botz` executable.
+
+## Authentication
+
+When the user has run `botz login`, the host supplies `BOTZ_AUTH_TOKEN`, `BOTZ_AUTH_ORIGIN`, `BOTZ_ORG`, and `BOTZ_PROJECT` (see botz-cli `docs/authentication.md`). This extension reads **`BOTZ_AUTH_TOKEN` first** for `swarm.botz.ai` API calls (`run --remote`, `login-status`, `reconnect`, `worker`), then attempts `botz auth token` when the standalone `botz-mcp-swarm` / `swarm` binary runs with `botz` on `PATH`, then falls back to `SWARM_TOKEN`, `SWARM_WORKER_TOKEN`, and `BOTZ_API_KEY`. Tokens are never logged.
 
 Direct execution via `botz-mcp-swarm [args]` remains useful for troubleshooting.
 `swarm` is a compatibility alias. No service is started by either entry point.

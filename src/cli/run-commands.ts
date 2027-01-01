@@ -19,6 +19,7 @@ import { diagnosticError } from "./diagnostic-error.js";
 import { rampDownFlags } from "./ramp-down-flags.js";
 import { parseUnavailableRetryBudgetMs } from "./retry-policy-flags.js";
 import { runRemoteSuite } from "./remote-run.js";
+import { swarmApiTokenOptionHint } from "./swarm-api-auth.js";
 import { loadToolResultValidator } from "./tool-validator.js";
 import { DEFAULT_SWARM_SERVER_URL } from "./worker-transport.js";
 
@@ -84,7 +85,7 @@ export function registerRunCommand(parent: Command, name = "run", suiteOnly = fa
     .option("--remote", `Execute the suite on the central Swarm server (defaults --server to SWARM_SERVER_URL or ${DEFAULT_SWARM_SERVER_URL})`)
     .option("--central", `Alias for --remote (executes on ${DEFAULT_SWARM_SERVER_URL})`)
     .option("--server <url>", `Central Swarm server base URL (defaults to SWARM_SERVER_URL or ${DEFAULT_SWARM_SERVER_URL} when --remote is used)`)
-    .option("--token <token>", "Bearer token (bzt_... or OAuth token) for central Swarm server (defaults to SWARM_TOKEN / SWARM_WORKER_TOKEN)")
+    .option("--token <token>", `Bearer token for central Swarm server (default ${swarmApiTokenOptionHint()})`)
     .addOption(new Option("--dispatch <mode>", "Central server execution dispatch mode (local or worker)").choices(["local", "worker"]))
     .option("--inference", "Opt in to model evals and assertion judging", false)
     .option("--allow-stdio", "Allow stdio servers declared in suite.json; they start a local command, so they are refused by default")

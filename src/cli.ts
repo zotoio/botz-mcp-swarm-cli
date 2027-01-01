@@ -47,7 +47,7 @@ import {
   resolveWorkerToken,
   runWorker,
   WORKER_MAX_VUS_ENV,
-  WORKER_TOKEN_ENV,
+  WORKER_TOKEN_OPTION_HINT,
 } from "./cli/worker.js";
 import { DEFAULT_SWARM_SERVER_URL, resolveSwarmServerUrl, SWARM_SERVER_URL_ENV } from "./cli/worker-transport.js";
 
@@ -291,7 +291,7 @@ program
   .command("worker")
   .description("Run suites and distributed VU slices assigned by a Swarm server, and stream OTEL telemetry. Long-running; does not start the admin server")
   .option("--server <baseUrl>", `Swarm server base URL (defaults to ${SWARM_SERVER_URL_ENV} or ${DEFAULT_SWARM_SERVER_URL})`)
-  .option("--token <token>", `Worker token. Defaults to ${WORKER_TOKEN_ENV} or SWARM_TOKEN`)
+  .option("--token <token>", `Swarm server bearer token (default ${WORKER_TOKEN_OPTION_HINT})`)
   .option("--transport <kind>", "auto (HTTP/2, then SSE), http2, or sse", "auto")
   .option("--max-vus <n>", `Maximum virtual users this worker can execute per assigned slice (defaults to ${WORKER_MAX_VUS_ENV} or 50)`)
   .option("--otel-export", "Opt in: send OpenTelemetry spans and metrics (/otlp/v1/traces & /otlp/v1/metrics) to the Swarm server (requires the worker token). Off by default; also SWARM_WORKER_OTEL_EXPORT=1")

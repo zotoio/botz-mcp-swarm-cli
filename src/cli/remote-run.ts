@@ -3,8 +3,15 @@ import type { LoadPresetId } from "../engine/core/load-presets.js";
 import type { RunReport, ToolSeries } from "../engine/types/run.js";
 import { SWARM_TESTER_USER_AGENT } from "../engine/adapters/http-fetch.js";
 import { resolveSwarmServerUrl } from "./worker-transport.js";
+import {
+  BOTZ_AUTH_TOKEN_ENV,
+  resolveSwarmApiToken,
+  SWARM_API_TOKEN_ENV_FALLBACKS,
+  type ResolveSwarmApiTokenOptions,
+} from "./swarm-api-auth.js";
 
-export const SWARM_TOKEN_ENV_KEYS = ["SWARM_TOKEN", "SWARM_WORKER_TOKEN", "BOTZ_API_KEY"] as const;
+/** @deprecated Use {@link SWARM_API_TOKEN_ENV_FALLBACKS} and {@link BOTZ_AUTH_TOKEN_ENV}. */
+export const SWARM_TOKEN_ENV_KEYS = SWARM_API_TOKEN_ENV_FALLBACKS;
 
 export interface RemoteRunOptions {
   /** Central Swarm server base URL (`https://swarm.botz.ai` by default). */
@@ -51,15 +58,12 @@ export interface RemoteRunPollStatus {
   progress?: Record<string, unknown>;
 }
 
-export function resolveRemoteSwarmToken(flag?: string, env: NodeJS.ProcessEnv = process.env): string {
-  if (flag?.trim()) return flag.trim();
-  for (const key of SWARM_TOKEN_ENV_KEYS) {
-    const val = env[key]?.trim();
-    if (val) return val;
-  }
-  throw new Error(
-    `Swarm token missing for central server run: pass --token or set ${SWARM_TOKEN_ENV_KEYS.join(" / ")}`,
-  );
+export function resolveRemoteSwarmToken(
+  flag?: string,
+  env: NodeJS.ProcessEnv = process.env,
+  options?: ResolveSwarmApiTokenOptions,
+): string {
+  return resolveSwarmApiToken(flag, env, options);
 }
 
 export async function callSwarmMcpTool(

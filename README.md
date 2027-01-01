@@ -6,12 +6,24 @@ Introspect any MCP server over stdio, SSE or streamable HTTP, generate test suit
 
 ```bash
 npm install -g @zotoio/botz-cli
-botz plugins install mcp-swarm
+botz login
+botz plugins install swarm    # alias: mcp-swarm
 botz plugins list
-botz mcp-swarm --help
+botz swarm --help             # same as botz mcp-swarm
 ```
 
-The user-facing command is `botz mcp-swarm [args]`. Both the [botz-cli](https://github.com/zotoio/botz-cli) host and this extension are TypeScript/Node packages requiring Node 22.13+. The host installs extensions into its managed directory, avoiding global npm/pnpm bin PATH problems. Use `botz plugins search`, `botz plugins info mcp-swarm`, and `botz plugins list --json` for discovery and installed versions. This extension does not own the `botz` executable. For standalone use, `npm install -g @zotoio/botz-mcp-swarm-cli` provides `botz-mcp-swarm` and the compatibility alias `swarm`. For an unpublished source revision, run `botz plugins install mcp-swarm --source --ref main`.
+The primary way to run this tool is **`botz swarm …`** (alias **`botz mcp-swarm …`**). Both the [botz-cli](https://github.com/zotoio/botz-cli) host and this extension are TypeScript/Node packages requiring Node 22.13+. The host installs extensions into its managed directory, avoiding global npm/pnpm bin PATH problems. Use `botz plugins search`, `botz plugins info mcp-swarm`, and `botz plugins list --json` for discovery and installed versions. This extension does not own the `botz` executable. For standalone use, `npm install -g @zotoio/botz-mcp-swarm-cli` (or `pnpm add -g @zotoio/botz-mcp-swarm-cli`) provides `botz-mcp-swarm` and the compatibility alias `swarm`. For an unpublished source revision, run `botz plugins install mcp-swarm --source --ref main`.
+
+### Authentication (swarm.botz.ai)
+
+After `botz login`, the host passes **`BOTZ_AUTH_TOKEN`**, **`BOTZ_AUTH_ORIGIN`**, **`BOTZ_ORG`**, and **`BOTZ_PROJECT`** into extension processes (see [botz-cli authentication](https://github.com/zotoio/botz-cli/blob/main/docs/authentication.md)). Central Swarm API calls (`run --remote`, `login-status`, `reconnect`, `worker`) resolve a bearer token in this order:
+
+1. `--token` (avoid in scripts; visible in process listings)
+2. `BOTZ_AUTH_TOKEN` (set automatically when invoked via `botz swarm` / `botz mcp-swarm`)
+3. `botz auth token` on stdout when `botz` is on `PATH` and you run standalone binaries
+4. `SWARM_TOKEN`, then `SWARM_WORKER_TOKEN`, then `BOTZ_API_KEY`
+
+Tokens are never printed in logs or reports. CI may use `export BOTZ_API_KEY=bzt_…` or a repository secret mapped to `BOTZ_AUTH_TOKEN`.
 
 Source and releases live in [botz-mcp-swarm-cli](https://github.com/zotoio/botz-mcp-swarm-cli). The private swarm service remains in `botz-mcp-swarm`. The engine code needed for local execution is included in `src/engine`; this repository builds without access to the private service repository.
 
@@ -208,11 +220,11 @@ When a central Swarm project's MCP server uses OAuth and its login expires, runs
 `login_expired: Login expired — Reconnect …` instead of a bare 401. Check and fix it from the CLI:
 
 ```bash
-swarm login-status <projectId>            # exit 2 when any server needs a Reconnect
-swarm reconnect <projectId> <serverId>    # prints a sign-in URL; Swarm saves the new login
+botz swarm login-status <projectId>            # exit 2 when any server needs a Reconnect
+botz swarm reconnect <projectId> <serverId>    # prints a sign-in URL; Swarm saves the new login
 ```
 
-Both use `--server` / `SWARM_SERVER_URL` and `--token` / `SWARM_TOKEN` like remote runs, call the
+Both use `--server` / `SWARM_SERVER_URL` and the [Swarm API token precedence](#authentication-swarmbotzai) like remote runs, call the
 `swarm_server_login_status` and `swarm_server_reconnect` MCP tools, and never print tokens.
 
 ## Worker mode (opt-in)
@@ -220,14 +232,14 @@ Both use `--server` / `SWARM_SERVER_URL` and `--token` / `SWARM_TOKEN` like remo
 A worker runs suites assigned by a botz mcp-swarm service. It dials out and does not listen on a port.
 
 ```bash
-export SWARM_WORKER_TOKEN=<worker-token>
-botz mcp-swarm worker --server https://swarm.example.com
+botz login
+botz swarm worker --server https://swarm.botz.ai
 ```
 
 | Flag or variable | Meaning |
 |------------------|---------|
 | `--server <baseUrl>` | Service origin. A URL with `user:password@` is refused |
-| `--token <token>` / `SWARM_WORKER_TOKEN` | Worker token from a service admin. `--token` wins when both are set |
+| `--token <token>` / [API token precedence](#authentication-swarmbotzai) | Bearer token for the Swarm server (`bzt_…` API key or OAuth access token from `botz login`) |
 | `--transport auto\|http2\|sse` | `auto` (default) tries HTTP/2 first and falls back to SSE |
 | `--allow-stdio` | Off by default. A stdio target starts a local command chosen by the service, so stdio assignments are rejected unless you opt in |
 | `--base-dir <dir>` | Directory that relative stdio commands resolve against. Defaults to the current directory |
